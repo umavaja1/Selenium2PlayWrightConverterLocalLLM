@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Selenium 2 Playwright Converter</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --text-color: #f8fafc;
+            --accent-color: #38bdf8;
+            --secondary-bg: #1e293b;
+            --border-color: #334155;
+            --success-color: #22c55e;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 2rem;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+        h1 {
+            color: var(--accent-color);
+            margin-bottom: 0.5rem;
+            font-weight: 700;
+        }
+        p {
+            color: #94a3b8;
+            margin-bottom: 2rem;
+        }
+        .container {
+            display: flex;
+            gap: 2rem;
+            flex: 1;
+            min-height: 0; /* Enable scrolling in children */
+        }
+        .pane {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        .pane-header {
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+            color: var(--accent-color);
+        }
+        textarea, pre {
+            flex: 1;
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            color: #e2e8f0;
+            font-family: 'Monaco', 'Menlo', 'Ubuntu Mono', monospace;
+            font-size: 14px;
+            resize: none;
+            outline: none;
+        }
+        textarea:focus {
+            border-color: var(--accent-color);
+        }
+        .controls {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1rem;
+            align-items: center;
+        }
+        input[type="text"] {
+            background-color: var(--secondary-bg);
+            border: 1px solid var(--border-color);
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 4px;
+            width: 300px;
+        }
+        button {
+            background-color: var(--accent-color);
+            color: #000;
+            border: none;
+            padding: 0.5rem 1.5rem;
+            border-radius: 4px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        button:hover {
+            background-color: #7dd3fc;
+        }
+        #status {
+            margin-left: auto;
+            color: var(--success-color);
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Selenium → Playwright</h1>
+    <p>Convert your Java TestNG code to modern Playwright TypeScript securely.</p>
+
+    <div class="controls">
+        <label>Output Directory:</label>
+        <input type="text" id="outDir" value="/Users/umavaja/Documents/learnai/Project-2 Selenium2Playwrite/output" />
+        <label>Filename:</label>
+        <input type="text" id="filename" value="converted.spec.ts" />
+        <button onclick="convert()">Convert & Save</button>
+        <div id="status"></div>
+    </div>
+
+    <div class="container">
+        <div class="pane">
+            <div class="pane-header">Selenium Java (Paste here)</div>
+            <textarea id="source" placeholder="Paste your Java code here...">public class ExampleTest {
+    @Test
+    public void myTest() {
+        driver.get("https://google.com");
+    }
+}</textarea>
+        </div>
+        <div class="pane">
+            <div class="pane-header">Playwright TypeScript</div>
+            <textarea id="output" readonly placeholder="Output will appear here..."></textarea>
+        </div>
+    </div>
+
+    <script>
+        async function convert() {
+            const source = document.getElementById('source').value;
+            const outputDirectory = document.getElementById('outDir').value;
+            const outputFilename = document.getElementById('filename').value;
+            const statusEl = document.getElementById('status');
+
+            statusEl.innerText = "Converting...";
+            
+            try {
+                const response = await fetch('/api/convert', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ 
+                        sourceCode: source,
+                        outputDirectory: outputDirectory,
+                        outputFilename: outputFilename
+                    })
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    document.getElementById('output').value = data.convertedCode;
+                    statusEl.innerText = "✅ Saved to " + data.filePath;
+                } else {
+                    document.getElementById('output').value = "Error: " + data.message;
+                    statusEl.innerText = "❌ Error occurred";
+                }
+            } catch (e) {
+                console.error(e);
+                statusEl.innerText = "❌ Network Error";
+            }
+        }
+    </script>
+</body>
+</html>
